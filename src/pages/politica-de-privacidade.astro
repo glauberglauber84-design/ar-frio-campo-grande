@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { siteConfig } from '../config/siteConfig';
-import { formatAddress, formatPhone } from '../lib/format';
+import { formatPhone } from '../lib/format';
 import { breadcrumbLd, localBusinessLd } from '../lib/schema';
 
 const crumbs = [
@@ -32,7 +32,7 @@ const crumbs = [
         <h2 class="pt-2 text-xl font-bold">Seus direitos</h2>
         <p>Você pode solicitar acesso, correção ou exclusão dos dados que tenha nos enviado pelo WhatsApp.</p>
         <h2 class="pt-2 text-xl font-bold">Contato</h2>
-        <p>{siteConfig.name} — {formatAddress()} — {formatPhone()}.</p>
+        <p>{siteConfig.name} — Atendimento em Campo Grande-MS — {formatPhone()}.</p>
       </div>
     </div>
   </section>

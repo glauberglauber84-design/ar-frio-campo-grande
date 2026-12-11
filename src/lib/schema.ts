@@ -1,6 +1,7 @@
 import { siteConfig } from '../config/siteConfig';
-import { absoluteUrl, formatAddress } from './format';
+import { absoluteUrl } from './format';
 import type { BreadcrumbItem, FaqItem, JsonLd, Local } from '../types';
+import type { BlogArticle } from '../data/blog';
 
 const businessId = `${siteConfig.url}/#business`;
 
@@ -16,7 +17,7 @@ export function websiteLd(): JsonLd {
 }
 
 export function localBusinessLd(): JsonLd {
-  const a = siteConfig.address;
+  const a = siteConfig.serviceArea;
   return {
     '@context': 'https://schema.org',
     '@type': 'HVACBusiness',
@@ -26,22 +27,8 @@ export function localBusinessLd(): JsonLd {
     image: absoluteUrl('/og-default.jpg'),
     telephone: siteConfig.phoneE164,
     description: `Instalação e manutenção de ar-condicionado em ${a.city}-${a.state}.`,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: `${a.street} — ${a.district}`,
-      addressLocality: a.city,
-      addressRegion: a.state,
-      postalCode: a.postalCode,
-      addressCountry: a.country,
-    },
     areaServed: { '@type': 'City', name: a.city },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: siteConfig.geo.lat,
-      longitude: siteConfig.geo.lng,
-    },
     openingHours: siteConfig.openingHours,
-    hasMap: `https://www.google.com/maps?q=${encodeURIComponent(formatAddress())}`,
   };
 }
 
@@ -83,5 +70,15 @@ export function faqLd(items: FaqItem[]): JsonLd {
       name: q.pergunta,
       acceptedAnswer: { '@type': 'Answer', text: q.resposta },
     })),
+  };
+}
+
+export function articleLd(article: BlogArticle): JsonLd {
+  return {
+    '@context': 'https://schema.org', '@type': 'Article', headline: article.title,
+    description: article.description, datePublished: article.publishedAt, dateModified: article.publishedAt,
+    inLanguage: 'pt-BR', mainEntityOfPage: absoluteUrl(`/blog/${article.slug}/`),
+    author: { '@type': 'Organization', name: siteConfig.name }, publisher: { '@id': businessId },
+    image: absoluteUrl('/og-default.jpg'),
   };
 }

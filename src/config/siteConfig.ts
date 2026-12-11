@@ -1,19 +1,12 @@
 export const siteConfig = {
-  name: 'Ar Frio Campo Grande',
-  url: 'https://arfriocampogrande.com.br', // PLACEHOLDER, trocar no deploy
-  phoneDisplay: '(67) 99999-9999', // PLACEHOLDER do cliente
-  phoneE164: '+5567999999999',
-  whatsappNumber: '5567999999999',
-  address: {
-    street: 'Rua Exemplo, 456',
-    district: 'Jardim dos Estados',
-    city: 'Campo Grande',
-    state: 'MS',
-    postalCode: '79000-000',
-    country: 'BR',
-  },
-  responsavel: '[seu nome]', // PLACEHOLDER (pendencia do cliente)
-  brandColor: '#0277bd',
-  geo: { lat: -20.4697, lng: -54.6201 }, // aproximado; sinalizar
-  openingHours: 'Seg-Sex 08:00-18:00, Sab 08:00-12:00', // confirmar com cliente
+  name: 'Ar Frio Climatização',
+  shortName: 'Ar Frio',
+  tagline: 'Climatização que funciona',
+  url: 'https://arfriocampogrande.com.br',
+  phoneDisplay: '(67) 99910-0333',
+  phoneE164: '+5567999100333',
+  whatsappNumber: '5567999100333',
+  serviceArea: { city: 'Campo Grande', state: 'MS', country: 'BR' },
+  brandColor: '#1642d5',
+  openingHours: 'Segunda a sexta, das 8h às 18h',
 } as const;

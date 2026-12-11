@@ -3,34 +3,29 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import ServiceGrid from '../components/ServiceGrid.astro';
 import About from '../components/About.astro';
-import FindUs from '../components/FindUs.astro';
-import PostGrid from '../components/PostGrid.astro';
+import Faq from '../components/Faq.astro';
 import ContactForm from '../components/ContactForm.astro';
+import BtuCalculator from '../components/BtuCalculator.astro';
 import { siteConfig } from '../config/siteConfig';
-import { localBusinessLd, websiteLd } from '../lib/schema';
+import { faqLd, localBusinessLd, websiteLd } from '../lib/schema';
 
 const title = `Ar-condicionado em Campo Grande-MS | ${siteConfig.name}`;
-const description =
-  'Instalação, manutenção, limpeza e conserto de ar-condicionado em Campo Grande-MS. Atendemos casas e empresas. Peça seu orçamento pelo WhatsApp.';
+const description = 'Instalação, manutenção, limpeza e conserto de ar-condicionado em Campo Grande-MS. Atendimento para residências, comércios e empresas.';
+const faq = [
+  { pergunta: 'Como saber quantos BTUs são necessários?', resposta: 'A capacidade depende da área, incidência solar, número de pessoas, eletrônicos e tipo de ambiente. Envie uma foto e as medidas pelo WhatsApp para receber uma orientação inicial.' },
+  { pergunta: 'Vocês fazem instalação de ar-condicionado split?', resposta: 'Sim. Avaliamos o local, orientamos o posicionamento, verificamos a infraestrutura e fazemos a instalação com teste de funcionamento.' },
+  { pergunta: 'Vocês fazem limpeza de ar-condicionado?', resposta: 'Sim. A higienização remove sujeira acumulada, ajuda a preservar a qualidade do ar e pode melhorar o desempenho do aparelho.' },
+  { pergunta: 'O aparelho liga, mas não gela. O que pode ser?', resposta: 'Pode haver sujeira, falha elétrica, problema no compressor ou vazamento de fluido. O diagnóstico técnico identifica a causa antes do reparo.' },
+  { pergunta: 'Uma instalação incorreta pode afetar a garantia?', resposta: 'Pode. Por isso, a instalação deve seguir as orientações do fabricante e considerar elétrica, drenagem, tubulação, fixação e testes.' },
+];
 ---
-
-<BaseLayout title={title} description={description} path="/" jsonLd={[websiteLd(), localBusinessLd()]}>
-  <Hero
-    h1="Instalação e manutenção de ar-condicionado em Campo Grande"
-    subtitle="Técnico qualificado, orçamento rápido pelo WhatsApp e atendimento em toda Campo Grande-MS."
-    eyebrow="Atendimento em Campo Grande-MS"
-  />
-  <ServiceGrid />
+<BaseLayout title={title} description={description} path="/" jsonLd={[websiteLd(), localBusinessLd(), faqLd(faq)]}>
+  <Hero h1="Ar-condicionado em Campo Grande, com instalação técnica." subtitle="Do dimensionamento ao teste final: instalação, manutenção e higienização para sua casa ou empresa, com orientação clara em cada etapa." eyebrow="Atendimento local em Campo Grande-MS" />
+  <section class="proof-strip" aria-label="Diferenciais da empresa"><div class="container-x proof-grid"><div><strong>01</strong><span>Orçamento por WhatsApp</span></div><div><strong>02</strong><span>Atendimento residencial e comercial</span></div><div><strong>03</strong><span>Teste do equipamento ao final</span></div></div></section>
+  <ServiceGrid heading="O serviço certo para cada ambiente" />
+  <section id="processo" class="process-section section-y" aria-labelledby="processo-heading"><div class="container-x"><div class="section-intro"><div><p class="section-label">Como funciona</p><h2 id="processo-heading" class="h2">Do primeiro contato ao teste final</h2></div><p class="prose-x">Você entende o que será feito antes da execução e acompanha um processo claro, sem surpresa no caminho.</p></div><ol class="process-list"><li><span class="process-icon">01</span><div><h3>Envie as informações</h3><p>Compartilhe fotos do ambiente, modelo do aparelho e o serviço necessário pelo WhatsApp.</p></div></li><li><span class="process-icon">02</span><div><h3>Receba a orientação</h3><p>Analisamos os dados e identificamos se é necessário avaliar o local presencialmente.</p></div></li><li><span class="process-icon">03</span><div><h3>Aprove o orçamento</h3><p>Você recebe a descrição do serviço e dos materiais previstos antes do início da execução.</p></div></li><li><span class="process-icon">04</span><div><h3>Acompanhe a execução</h3><p>Realizamos o serviço com atenção à infraestrutura, acabamento e segurança do equipamento.</p></div></li><li><span class="process-icon">05</span><div><h3>Faça o teste final</h3><p>Conferimos o funcionamento e orientamos os próximos cuidados com o aparelho.</p></div></li></ol></div></section>
   <About />
-  <FindUs />
-  <PostGrid />
-  <section id="contato" class="section-y">
-    <div class="container-x grid gap-8 md:grid-cols-2">
-      <div>
-        <h2 class="h2">Peça seu orçamento</h2>
-        <p class="prose-x mt-3">Conte o que você precisa. Abrimos o WhatsApp com a mensagem pronta e respondemos o quanto antes.</p>
-      </div>
-      <ContactForm />
-    </div>
-  </section>
+  <section id="contato" class="contact-section section-y" aria-labelledby="contato-heading"><div class="container-x contact-shell"><div class="contact-copy"><p class="section-label light">Atendimento em Campo Grande</p><h2 id="contato-heading">Precisa instalar, limpar ou fazer manutenção?</h2><p>Envie as informações do aparelho e do ambiente. A gente orienta os próximos passos pelo WhatsApp.</p><div class="contact-points"><span>Resposta rápida</span><span>Casas e empresas</span><span>Campo Grande-MS</span></div></div><div class="contact-form-wrap"><ContactForm /></div></div></section>
+  <Faq items={faq} heading="Antes de agendar, tire suas dúvidas" />
+  <BtuCalculator />
 </BaseLayout>

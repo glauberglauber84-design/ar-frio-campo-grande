@@ -1,68 +1,11 @@
 ---
 import { loadLocais } from '../lib/locais';
 import { siteConfig } from '../config/siteConfig';
-
-interface Props {
-  defaultServico?: string;
-}
-const { defaultServico } = Astro.props;
-const servicos = loadLocais();
-const input =
-  'mt-1 block min-h-touch w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-base text-ink transition-colors hover:border-ink focus:border-brand-dark';
-const label = 'block font-semibold text-ink';
-const hint = 'font-normal text-muted';
+interface Props { defaultServico?: string; }
+const { defaultServico } = Astro.props; const servicos = loadLocais();
 ---
-
-<form id="contact-form" class="space-y-4" novalidate data-wa={siteConfig.whatsappNumber}>
-  <div>
-    <label for="cf-nome" class={label}>Nome <span class={hint}>(obrigatório)</span></label>
-    <input id="cf-nome" name="nome" type="text" autocomplete="name" required class={input} />
-  </div>
-  <div>
-    <label for="cf-tel" class={label}>Telefone <span class={hint}>(obrigatório)</span></label>
-    <input id="cf-tel" name="telefone" type="tel" autocomplete="tel" inputmode="tel" required class={input} />
-  </div>
-  <div>
-    <label for="cf-servico" class={label}>Serviço <span class={hint}>(obrigatório)</span></label>
-    <select id="cf-servico" name="servico" required class={input}>
-      <option value="">Selecione um serviço</option>
-      {servicos.map((s) => <option value={s.servicoLabel} selected={s.servico === defaultServico}>{s.servicoLabel}</option>)}
-    </select>
-  </div>
-  <div>
-    <label for="cf-msg" class={label}>Mensagem <span class={hint}>(opcional)</span></label>
-    <textarea id="cf-msg" name="mensagem" rows="4" class={input}></textarea>
-  </div>
-  <button type="submit" class="btn-wa w-full sm:w-auto">Enviar pelo WhatsApp</button>
-  <p id="cf-status" role="status" class="min-h-6 font-semibold text-accent-strong"></p>
-  <p class="text-sm text-muted">Ao enviar, o WhatsApp abre com sua mensagem pronta. Nenhum dado é guardado neste site.</p>
-</form>
-
+<form id="contact-form" novalidate data-wa={siteConfig.whatsappNumber}><div><label for="cf-nome">Nome</label><input id="cf-nome" name="nome" type="text" autocomplete="name" required /></div><div><label for="cf-tel">Telefone</label><input id="cf-tel" name="telefone" type="tel" autocomplete="tel" inputmode="tel" required /></div><div><label for="cf-servico">Serviço</label><select id="cf-servico" name="servico" required><option value="">Selecione um serviço</option>{servicos.map((s) => <option value={s.servicoLabel} selected={s.servico === defaultServico}>{s.servicoLabel}</option>)}</select></div><div><label for="cf-msg">Como podemos ajudar?</label><textarea id="cf-msg" name="mensagem" rows="3"></textarea></div><button type="submit" class="btn btn-wa">Enviar pelo WhatsApp <span aria-hidden="true">↗</span></button><p id="cf-status" role="status"></p><p class="text-muted">O WhatsApp abre com sua mensagem pronta. Nenhum dado é armazenado neste site.</p></form>
 <script>
-  const form = document.getElementById('contact-form');
-  const status = document.getElementById('cf-status');
-  if (form instanceof HTMLFormElement && status) {
-    form.addEventListener('submit', (e: SubmitEvent) => {
-      e.preventDefault();
-      const data = new FormData(form);
-      const nome = String(data.get('nome') ?? '').trim();
-      const tel = String(data.get('telefone') ?? '').trim();
-      const servico = String(data.get('servico') ?? '').trim();
-      const msg = String(data.get('mensagem') ?? '').trim();
-      if (!nome || !tel || !servico) {
-        status.textContent = 'Preencha nome, telefone e serviço para continuar.';
-        return;
-      }
-      const linhas = [
-        'Olá! Vim pelo site e gostaria de um orçamento.',
-        `Nome: ${nome}`,
-        `Telefone: ${tel}`,
-        `Serviço: ${servico}`,
-        msg ? `Mensagem: ${msg}` : '',
-      ].filter((l) => l.length > 0);
-      const url = `https://wa.me/${form.dataset.wa ?? ''}?text=${encodeURIComponent(linhas.join('\n'))}`;
-      status.textContent = 'Abrindo o WhatsApp com a sua mensagem...';
-      window.open(url, '_blank', 'noopener');
-    });
-  }
+  const form = document.getElementById('contact-form'); const status = document.getElementById('cf-status');
+  if (form instanceof HTMLFormElement && status) form.addEventListener('submit', (e) => { e.preventDefault(); const d = new FormData(form); const nome = String(d.get('nome') ?? '').trim(); const tel = String(d.get('telefone') ?? '').trim(); const servico = String(d.get('servico') ?? '').trim(); if (!nome || !tel || !servico) { status.textContent = 'Preencha nome, telefone e serviço para continuar.'; return; } const msg = String(d.get('mensagem') ?? '').trim(); const lines = ['Olá! Vim pelo site e gostaria de um orçamento.', `Nome: ${nome}`, `Telefone: ${tel}`, `Serviço: ${servico}`, msg ? `Mensagem: ${msg}` : ''].filter(Boolean); status.textContent = 'Abrindo o WhatsApp...'; window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener'); });
 </script>

@@ -1,0 +1,64 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Hero from '../../components/Hero.astro';
+import Faq from '../../components/Faq.astro';
+import ServiceGrid from '../../components/ServiceGrid.astro';
+import { siteConfig } from '../../config/siteConfig';
+import { getBairroProfile } from '../../data/bairros';
+import { bairroPathOf, bairroSlug, loadBairros, loadLocais, pathOf, slugOf } from '../../lib/locais';
+import { breadcrumbLd, faqLd, localBusinessLd, serviceLd } from '../../lib/schema';
+import { waLink } from '../../lib/whatsapp';
+import type { Local } from '../../types';
+
+export const getStaticPaths = (() => loadLocais().flatMap((local) => loadBairros().map((bairro) => ({
+  params: { slug: slugOf(local), bairro: bairroSlug(bairro) },
+  props: { local, bairro },
+})))) satisfies GetStaticPaths;
+
+interface Props { local: Local; bairro: string; }
+const { local, bairro } = Astro.props;
+const profile = getBairroProfile(bairroSlug(bairro));
+const serviceName = local.servicoLabel.toLowerCase();
+const path = bairroPathOf(local, bairro);
+const servicePath = pathOf(local);
+const serviceCopy: Record<string, { lead: string; checklist: string[] }> = {
+  'instalacao-split': { lead: 'A instalação começa pela leitura do ambiente e pela definição do melhor conjunto de evaporadora, condensadora, tubulação, dreno e alimentação elétrica.', checklist: ['dimensionamento e posicionamento', 'infraestrutura e passagem da tubulação', 'fixação, acabamento e teste final'] },
+  'manutencao-preventiva': { lead: 'A manutenção preventiva ajuda a preservar o rendimento do aparelho e a encontrar desgaste, sujeira e sinais de falha antes de uma parada inesperada.', checklist: ['filtros, turbina, bandeja e dreno', 'conexões, ruídos e funcionamento', 'orientação sobre próximos intervalos'] },
+  'manutencao-corretiva': { lead: 'O conserto deve começar pelo diagnóstico do sintoma. O aparelho que não gela, vaza, desliga ou faz ruído pode ter causas diferentes.', checklist: ['identificação do sintoma', 'medições e inspeção técnica', 'orçamento antes do reparo'] },
+  'limpeza-higienizacao': { lead: 'A higienização remove sujeira acumulada em componentes que não são alcançados pela limpeza superficial e ajuda a melhorar a qualidade do ar.', checklist: ['proteção do ambiente e da parte elétrica', 'limpeza de filtros e componentes', 'verificação do dreno e funcionamento'] },
+  'recarga-gas': { lead: 'A recarga não deve ser feita sem investigar a causa da perda de rendimento. Vazamento, obstrução e falha de componente precisam ser considerados.', checklist: ['análise do circuito', 'busca por indícios de vazamento', 'procedimento compatível com o equipamento'] },
+  'troca-pecas': { lead: 'A troca de peça é indicada depois de confirmar a falha e a compatibilidade do componente com o modelo do aparelho.', checklist: ['diagnóstico do componente', 'verificação de compatibilidade', 'teste do sistema após o reparo'] },
+  'desinstalacao-reinstalacao': { lead: 'A mudança do aparelho exige cuidado com conexões, tubulação, fixação e teste. Desmontar sem planejamento pode gerar vazamento ou retrabalho.', checklist: ['desligamento e desmontagem segura', 'revisão do novo percurso', 'reinstalação e teste completo'] },
+  'contrato-pmoc': { lead: 'A manutenção programada organiza a rotina de climatização de empresas, reduzindo improvisos e facilitando o acompanhamento dos equipamentos.', checklist: ['inventário e rotina de atendimento', 'registro das inspeções e ocorrências', 'priorização de correções necessárias'] },
+};
+const copy = serviceCopy[local.servico] ?? serviceCopy['manutencao-corretiva']!;
+const variation = [...bairroSlug(bairro), ...local.servico].reduce((total, char) => total + char.charCodeAt(0), 0) % 3;
+const title = `${local.servicoLabel} no ${profile.name} | ${siteConfig.name}`;
+const description = `${local.servicoLabel} no ${profile.name}, em Campo Grande-MS. ${profile.serviceAngle} Solicite orientação pelo WhatsApp.`;
+const h1 = `${local.servicoLabel} no ${profile.name}`;
+const intro = `${profile.serviceAngle} ${copy.lead} O atendimento é organizado a partir do tipo de imóvel, da rotina do ambiente e das informações do aparelho.`;
+const details = [
+  `Para quem está no ${profile.name}, o primeiro contato pode incluir fotos do aparelho, da parede de instalação e do acesso à unidade externa. Essas informações ajudam a antecipar dúvidas sobre capacidade, distância entre as unidades, drenagem e acabamento.`,
+  `Em imóveis de ${profile.environment.toLowerCase()}, o planejamento evita indicar uma solução genérica. A equipe considera o espaço disponível, o fluxo de pessoas e a facilidade de acesso para futuras revisões.`,
+  variation === 0 ? `Quando o serviço é feito em horário comercial, também avaliamos como reduzir interferências na rotina do local e como organizar a execução por etapas.` : variation === 1 ? `Quando há mais de um equipamento, vale informar os modelos e os ambientes envolvidos para que a orientação inicial seja mais precisa.` : `Em atendimentos residenciais, o conforto, o ruído, o escoamento da água e a preservação do acabamento costumam ser pontos importantes da conversa.`,
+];
+const faq = [
+  { pergunta: `Vocês atendem no ${profile.name}?`, resposta: `Sim. A Ar Frio atende o ${profile.name} e confirma pelo WhatsApp a disponibilidade, o tipo de imóvel e o melhor horário para o serviço.` },
+  { pergunta: `O que devo enviar para pedir ${serviceName}?`, resposta: `Envie o bairro, uma breve descrição do problema ou objetivo, a marca e o modelo do aparelho e fotos do ambiente. Se possível, mostre também a unidade externa e o caminho da tubulação.` },
+  { pergunta: `O orçamento é definido sem visita?`, resposta: variation === 0 ? 'Em casos simples, as fotos ajudam na orientação inicial. Quando há dúvida sobre infraestrutura, acesso ou causa do defeito, a avaliação presencial pode ser recomendada.' : variation === 1 ? 'A equipe analisa as informações recebidas e informa o que pode ser estimado à distância e quando uma visita é necessária para evitar surpresa no escopo.' : 'Depende do serviço e do aparelho. O primeiro contato serve para entender o caso e definir a forma mais segura de confirmar o orçamento.' },
+  { pergunta: `Quais ambientes costumam precisar desse atendimento?`, resposta: `O serviço pode ser realizado em ${profile.environment.toLowerCase()}, desde que o equipamento e a infraestrutura sejam compatíveis com a execução planejada.` },
+];
+const msg = `Olá! Vim pelo site e gostaria de um orçamento de ${serviceName} no ${profile.name}, em Campo Grande.`;
+const crumbs = [{ name: 'Início', path: '/' }, { name: local.servicoLabel, path: servicePath }, { name: profile.name, path }];
+---
+<BaseLayout title={title} description={description} path={path} jsonLd={[localBusinessLd(), serviceLd(local, description, path), breadcrumbLd(crumbs), faqLd(faq)]}>
+  <Breadcrumb items={crumbs} />
+  <Hero h1={h1} subtitle={`Atendimento técnico no ${profile.name}, com orientação adequada ao perfil do imóvel e ao uso do aparelho.`} waMessage={msg} secondaryHref="#detalhes" secondaryLabel="Ver detalhes do atendimento" />
+  <section id="detalhes" class="section-y" aria-labelledby="bairro-heading"><div class="container-x"><div class="section-intro"><div><p class="section-label">Atendimento local</p><h2 id="bairro-heading" class="h2">O que considerar no {profile.name}</h2></div><p class="prose-x">{intro}</p></div><div class="neighborhood-facts"><div><span>Região</span><strong>{profile.region}</strong></div><div><span>Perfil do imóvel</span><strong>{profile.profile}</strong></div><div><span>Foco do serviço</span><strong>{profile.serviceAngle}</strong></div></div></div></section>
+  <section class="section-y bg-surface" aria-labelledby="service-heading"><div class="container-x"><h2 id="service-heading" class="h2">Como funciona o atendimento de {serviceName} no {profile.name}</h2><div class="neighborhood-copy">{details.map((detail) => <p>{detail}</p>)}</div><ul class="keyword-list">{copy.checklist.map((item) => <li>{item}</li>)}{profile.keywords.map((keyword) => <li>{keyword}</li>)}</ul></div></section>
+  <Faq items={faq} heading={`Dúvidas sobre ${serviceName} no ${profile.name}`} />
+  <section class="bg-brand-dark text-white"><div class="container-x py-12 text-center"><h2 class="text-2xl font-bold sm:text-3xl">Peça seu orçamento no {profile.name}</h2><p class="mx-auto mt-3 max-w-xl">Envie as informações do aparelho e do ambiente pelo WhatsApp para receber a orientação dos próximos passos.</p><a href={waLink(msg)} target="_blank" rel="noopener" class="btn btn-wa mt-6">Falar pelo WhatsApp</a></div></section>
+  <ServiceGrid excludeSlug={local.servico} heading="Outros serviços da Ar Frio" />
+</BaseLayout>

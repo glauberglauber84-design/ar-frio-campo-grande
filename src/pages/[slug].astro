@@ -7,7 +7,7 @@ import Faq from '../components/Faq.astro';
 import ServiceGrid from '../components/ServiceGrid.astro';
 import { siteConfig } from '../config/siteConfig';
 import { resolveContent } from '../lib/content';
-import { loadLocais, pathOf, slugOf } from '../lib/locais';
+import { bairroPathOf, loadBairros, loadLocais, pathOf, slugOf } from '../lib/locais';
 import { breadcrumbLd, faqLd, localBusinessLd, serviceLd } from '../lib/schema';
 import { waLink } from '../lib/whatsapp';
 import type { Local } from '../types';
@@ -22,6 +22,7 @@ interface Props {
   local: Local;
 }
 const { local } = Astro.props;
+const bairros = loadBairros();
 const content = resolveContent(local);
 const path = pathOf(local);
 const crumbs = [
@@ -56,7 +57,7 @@ const msg = `Olá! Vim pelo site e gostaria de um orçamento de ${local.servicoL
     <div class="container-x">
       <h2 class="h2">Bairros atendidos em {local.cidadeLabel}</h2>
       <ul class="mt-6 flex flex-wrap gap-2">
-        {local.bairros.map((b) => <li class="rounded-full border border-line bg-white px-4 py-2 font-semibold text-ink">{b}</li>)}
+        {bairros.map((b) => <li><a href={bairroPathOf(local, b)} class="inline-flex rounded-full border border-line bg-white px-4 py-2 font-semibold text-ink transition-colors hover:border-brand-dark hover:text-accent-strong">{b}</a></li>)}
       </ul>
     </div>
   </section>
